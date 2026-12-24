@@ -1149,130 +1149,25 @@ class VnProgressBar extends StatelessWidget {
 }
 
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Enterprise Responsive Scroll Physics (Zero-Bounce, Silky Glide)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/// High-responsiveness, ultra-smooth clamping scroll physics.
-///
-/// 1. Completely eliminates wobbly, jiggly bounce oscillations at viewport boundaries.
-/// 2. Strictly clamps to content bounds with zero rubber-band distortion.
-/// 3. Delivers a feather-light, effortless glide with low friction (0.0028) and
-///    a responsive 3.5px drag start threshold to eliminate touch friction.
+// Use Flutter's native clamping simulation for predictable touch and fling
+// behavior. Avoid custom friction and spring settings that can feel sticky.
 class VnScrollPhysics extends ClampingScrollPhysics {
   const VnScrollPhysics({super.parent});
 
   @override
-  VnScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return VnScrollPhysics(parent: buildParent(ancestor));
-  }
-
-  @override
-  double get dragStartDistanceMotionThreshold => 3.5;
-
-  @override
-  double get minFlingVelocity => 50.0;
-
-  @override
-  double get maxFlingVelocity => 8000.0;
-
-  @override
-  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
-    final tolerance = toleranceFor(position);
-    if (position.outOfRange) {
-      double? end;
-      if (position.pixels > position.maxScrollExtent) {
-        end = position.maxScrollExtent;
-      }
-      if (position.pixels < position.minScrollExtent) {
-        end = position.minScrollExtent;
-      }
-      return ScrollSpringSimulation(
-        const SpringDescription(mass: 1.0, stiffness: 450.0, damping: 45.0),
-        position.pixels,
-        end!,
-        0.0,
-        tolerance: tolerance,
-      );
-    }
-    if (velocity.abs() < tolerance.velocity) {
-      return null;
-    }
-    if (velocity > 0.0 && position.pixels >= position.maxScrollExtent) {
-      return null;
-    }
-    if (velocity < 0.0 && position.pixels <= position.minScrollExtent) {
-      return null;
-    }
-    // Ultra-smooth feather-light glide: friction at 0.0028 allows effortless flings
-    // with zero resistance and zero bounce at boundaries.
-    return ClampingScrollSimulation(
-      position: position.pixels,
-      velocity: velocity,
-      friction: 0.0028,
-      tolerance: tolerance,
-    );
-  }
+  VnScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      VnScrollPhysics(parent: buildParent(ancestor));
 }
 
-/// Always-scrollable variant that maintains strict boundary clamping (zero bounce)
-/// and frictionless ballistic glide across all screens.
-class VnAlwaysScrollablePhysics extends ClampingScrollPhysics {
-  const VnAlwaysScrollablePhysics({super.parent});
+/// Accept drags even on short pages, using Flutter's native scroll physics.
+class VnAlwaysScrollablePhysics extends AlwaysScrollableScrollPhysics {
+  const VnAlwaysScrollablePhysics({super.parent = const ClampingScrollPhysics()});
 
   @override
-  VnAlwaysScrollablePhysics applyTo(ScrollPhysics? ancestor) {
-    return VnAlwaysScrollablePhysics(parent: buildParent(ancestor));
-  }
-
-  @override
-  bool shouldAcceptUserOffset(ScrollMetrics position) => true;
-
-  @override
-  double get dragStartDistanceMotionThreshold => 3.5;
-
-  @override
-  double get minFlingVelocity => 50.0;
-
-  @override
-  double get maxFlingVelocity => 8000.0;
-
-  @override
-  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
-    final tolerance = toleranceFor(position);
-    if (position.outOfRange) {
-      double? end;
-      if (position.pixels > position.maxScrollExtent) {
-        end = position.maxScrollExtent;
-      }
-      if (position.pixels < position.minScrollExtent) {
-        end = position.minScrollExtent;
-      }
-      return ScrollSpringSimulation(
-        const SpringDescription(mass: 1.0, stiffness: 450.0, damping: 45.0),
-        position.pixels,
-        end!,
-        0.0,
-        tolerance: tolerance,
-      );
-    }
-    if (velocity.abs() < tolerance.velocity) {
-      return null;
-    }
-    if (velocity > 0.0 && position.pixels >= position.maxScrollExtent) {
-      return null;
-    }
-    if (velocity < 0.0 && position.pixels <= position.minScrollExtent) {
-      return null;
-    }
-    return ClampingScrollSimulation(
-      position: position.pixels,
-      velocity: velocity,
-      friction: 0.0028,
-      tolerance: tolerance,
-    );
-  }
+  VnAlwaysScrollablePhysics applyTo(ScrollPhysics? ancestor) =>
+      VnAlwaysScrollablePhysics(parent: buildParent(ancestor));
 }
 
-/// Canonical responsive scroll physics instance.
-const vnClampingPhysics = VnAlwaysScrollablePhysics();
+const vnClampingPhysics = VnAlwaysScrollablePhysics(
+  parent: ClampingScrollPhysics(),
+);
