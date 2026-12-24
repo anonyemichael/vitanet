@@ -354,12 +354,12 @@ class _ScaffoldWithNavBar extends ConsumerWidget {
 
                       return AnimatedSlide(
                         offset: showMobileNav ? Offset.zero : const Offset(0, 1.2),
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeInOutCubic,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
                         child: AnimatedOpacity(
                           opacity: showMobileNav ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeInOutCubic,
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOutCubic,
                           child: IgnorePointer(
                             ignoring: !showMobileNav,
                             child: _buildFullWidthBottomNavBar(
@@ -396,22 +396,35 @@ class _ScaffoldWithNavBar extends ConsumerWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: p.surface,
-          border: Border(top: BorderSide(color: p.line, width: 1.0)),
+          color: p.surface.withValues(alpha: isDark ? 0.97 : 0.96),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          border: Border(
+            top: BorderSide(color: p.line.withValues(alpha: 0.85), width: 1),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.07),
+              blurRadius: 22,
+              offset: const Offset(0, -5),
+            ),
+          ],
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-            child: SizedBox(
-              height: 56,
-              child: Row(
-                children: _buildNavItems(
-                  context,
-                  activeColor,
-                  inactiveColor,
-                  isDark,
-                  ref,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 7, 8, 9),
+              child: SizedBox(
+                height: 56,
+                child: Row(
+                  children: _buildNavItems(
+                    context,
+                    activeColor,
+                    inactiveColor,
+                    isDark,
+                    ref,
+                  ),
                 ),
               ),
             ),
