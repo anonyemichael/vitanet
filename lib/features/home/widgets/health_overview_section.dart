@@ -252,55 +252,124 @@ class _VitalCard extends StatelessWidget {
       onTap: () => connected
           ? context.push('/health-trends/${spec.id}')
           : context.push('/device-connection/${spec.id}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: p.isDark ? spec.color.withValues(alpha: 0.16) : spec.bg,
-                  borderRadius: BorderRadius.circular(10),
+      padding: const EdgeInsets.all(16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: p.isDark
+                        ? spec.color.withValues(alpha: 0.18)
+                        : spec.bg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(spec.icon, size: 20, color: p.tintFg(spec.fg)),
                 ),
-                child: Icon(spec.icon, size: 20, color: p.tintFg(spec.fg)),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: connected
+                        ? statusColor.withValues(alpha: p.isDark ? 0.16 : 0.10)
+                        : p.brandTint,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (connected) ...[
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: statusColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                      ],
+                      Text(
+                        connected ? status! : 'Connect',
+                        style: VnText.body(
+                          10.5,
+                          weight: FontWeight.w700,
+                          color: statusColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              spec.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: VnText.body(13, weight: FontWeight.w600, color: p.muted),
+            ),
+            const SizedBox(height: 5),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.12),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: Text(
+                      connected ? spec.format(value!) : '—',
+                      key: ValueKey(value),
+                      maxLines: 1,
+                      style: VnText.heading(27, color: p.ink),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(spec.unit, style: VnText.body(12, color: p.muted)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              height: 3,
+              decoration: BoxDecoration(
+                color: spec.color.withValues(alpha: p.isDark ? 0.35 : 0.16),
+                borderRadius: BorderRadius.circular(99),
               ),
-              const Spacer(),
-              Text(
-                connected ? status! : 'Connect',
-                style: VnText.body(
-                  11,
-                  weight: FontWeight.w700,
-                  color: statusColor,
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: connected ? 1 : 0.28,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: connected ? statusColor : p.line,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            spec.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: VnText.body(13, weight: FontWeight.w500, color: p.muted),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(
-                  connected ? spec.format(value!) : '—',
-                  maxLines: 1,
-                  style: VnText.heading(26, color: p.ink),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(spec.unit, style: VnText.body(13, color: p.muted)),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
