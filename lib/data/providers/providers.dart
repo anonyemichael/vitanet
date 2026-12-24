@@ -298,6 +298,9 @@ final quickRepliesProvider = StateProvider<List<String>>((ref) => []);
 
 final triageResultProvider = StateProvider<TriageResult?>((ref) => null);
 
+/// Carries the completed guided-assessment summary into the assistant chat.
+final assessmentPromptProvider = StateProvider<String?>((ref) => null);
+
 // ─── Triage History ───
 
 final currentConversationIdProvider = StateProvider<String>((ref) {
