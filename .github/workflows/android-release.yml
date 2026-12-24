@@ -17,6 +17,7 @@ concurrency:
   group: android-release-${{ github.ref }}
   cancel-in-progress: true
 
+# The Android Gradle release variant currently uses the debug signing config; this is an installable QA APK, not a Play Store upload.
 jobs:
   build-android:
     name: Validate and build Android APK
